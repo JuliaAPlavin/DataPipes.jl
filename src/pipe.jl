@@ -1,10 +1,13 @@
 macro pipe(block)
-    if Meta.isexpr(block, :tuple)
-        block, rest = block.args[1], block.args[2:end]
-        :(($(pipe_macro(block; __module__)), $(esc.(rest)...))...)
-    else
-        pipe_macro(block; __module__)
+    if Meta.isexpr(block, :tuple) && !isempty(block.args)
+        head = first(block.args)
+        # A named tuple is a single value. Other commas can belong to the enclosing call.
+        if !Meta.isexpr(head, :parameters) && !all(is_kwexpr, block.args)
+            rest = block.args[2:end]
+            return :(($(pipe_macro(head; __module__)), $(esc.(rest)...))...)
+        end
     end
+    pipe_macro(block; __module__)
 end
 macro pipe(exprs...) pipe_macro(exprs; __module__) end
 macro pipeDEBUG(block) pipe_macro(block; debug=true, __module__) end

@@ -880,6 +880,14 @@ end
 end
 
 @testitem "splatted" begin
+    a = 3
+    fields = (b=4,)
+    @test (@p (;a=1)) == (a=1,)
+    @test (@p (;a, fields...)) == (a=3, b=4)
+    @test (@p (a=1, b=a+2)) == (a=1, b=5)
+    @test a == 3
+    @test (@p ()) === ()
+
     @test_broken (@p (1, 2)) == (1, 2)
     @test_broken (@p 1:5 |> map(_*2), 1:5) == ([2, 4, 6, 8, 10], 1:5)
     @test tuple(@p 1:5 |> map(_*2), @p 1:5) == ([2, 4, 6, 8, 10], 1:5)
